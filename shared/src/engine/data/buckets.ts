@@ -2,7 +2,13 @@ import { EngineDataBucket, Text } from '@sonolus/core'
 
 export const createBucketDefinition = (
     sprites: Record<
-        'tapNote' | 'flickNote' | 'flickNoteUp' | 'holdStartNote' | 'holdTickNote',
+        | 'tapNote'
+        | 'flickNote'
+        | 'flickNoteUp'
+        | 'holdStartNote'
+        | 'holdTickNote'
+        | 'holdConnector'
+        | 'strictHoldConnector',
         { id: number }
     >,
 ) =>
@@ -51,6 +57,20 @@ export const createBucketDefinition = (
             sprites: [
                 {
                     id: sprites.holdTickNote.id,
+                    x: 0,
+                    y: 0,
+                    w: 2,
+                    h: 2,
+                    rotation: 0,
+                },
+            ],
+            unit: Text.MillisecondUnit,
+        },
+        softTickNote: {
+            sprites: [
+                {
+                    id: sprites.strictHoldConnector.id,
+                    fallbackId: sprites.holdConnector.id,
                     x: 0,
                     y: 0,
                     w: 2,

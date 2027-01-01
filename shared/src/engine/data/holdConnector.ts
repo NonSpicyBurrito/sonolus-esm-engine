@@ -1,7 +1,8 @@
 import { note } from './note'
+import { softTickWindows } from './windows'
 
 export const strictHold = {
-    timeout: 15 / 60,
+    timeout: -softTickWindows.good.min,
     brokenOpacity: 0.5,
 }
 

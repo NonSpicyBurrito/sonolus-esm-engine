@@ -103,7 +103,7 @@ Must be the second entity in level.
 
 ### `*Note`
 
-Common data for `FlickNote`, `HoldStartNote`, `HoldTickNote`, and `IgnoredNote`.
+Common data for `FlickNote`, `HoldStartNote`, `HoldTickNote`, `SoftTickNote`, and `IgnoredNote`.
 
 - `group`: reference to the `TimeScaleGroup` entity it belongs to, omit if it belongs to no group.
 - `#BEAT`.
@@ -115,6 +115,10 @@ Common data for `FlickNote`, `HoldStartNote`, `HoldTickNote`, and `IgnoredNote`.
 ### `FlickNote`
 
 - `direction`: 0 = left, 1 = right, 2 = up, 3 = down.
+
+### `SoftTickNote`
+
+Invisible tick judged by how long before it the hold was last touched. Must belong to a strict hold.
 
 ### `HoldConnector`
 
