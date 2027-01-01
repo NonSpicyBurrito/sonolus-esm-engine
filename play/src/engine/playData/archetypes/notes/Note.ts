@@ -24,6 +24,13 @@ export abstract class Note extends Archetype {
         visualTime: Range,
     })
 
+    strictSharedMemory = this.defineSharedMemory({
+        startTime: Number,
+        lastTouchTime: Number,
+        isHit: Boolean,
+        breakTime: Number,
+    })
+
     preprocessOrder = 2
     preprocess() {
         const noteDuration = archetypes.TimeScaleGroup.sharedMemory.get(
@@ -43,6 +50,9 @@ export abstract class Note extends Archetype {
             this.sharedMemory.visualTime.max,
             noteDuration,
         )
+
+        this.strictSharedMemory.startTime = 999999
+        this.strictSharedMemory.lastTouchTime = -1000
 
         if (options.mirror) this.import.lane *= -1
     }

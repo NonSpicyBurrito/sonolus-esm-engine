@@ -22,6 +22,7 @@ export abstract class Note extends Archetype {
         targetTime: Number,
         spawnTime: Number,
         visualTime: Range,
+        missTime: Number,
     })
 
     preprocessOrder = 2
@@ -43,6 +44,8 @@ export abstract class Note extends Archetype {
             this.sharedMemory.visualTime.max,
             noteDuration,
         )
+
+        this.sharedMemory.missTime = 999999
 
         if (options.mirror) this.import.lane *= -1
     }

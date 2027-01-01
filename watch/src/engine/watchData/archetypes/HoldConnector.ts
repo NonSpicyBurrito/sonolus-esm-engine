@@ -1,5 +1,9 @@
 import { archetypes } from '.'
-import { holdConnectorEndLayout, left } from '../../../../../shared/src/engine/data/holdConnector'
+import {
+    holdConnectorEndLayout,
+    left,
+    strictHold,
+} from '../../../../../shared/src/engine/data/holdConnector'
 import {
     approachPos,
     approachSize,
@@ -24,6 +28,9 @@ export class HoldConnector extends Archetype {
         tail: { name: 'tail', type: Number },
         prev: { name: 'prev', type: Number },
         next: { name: 'next', type: Number },
+        start: { name: 'start', type: Number },
+        end: { name: 'end', type: Number },
+        breakTime: { name: 'breakTime', type: Number },
     })
 
     initialized = this.entityMemory(Boolean)
@@ -33,10 +40,20 @@ export class HoldConnector extends Archetype {
     targetTime = this.entityMemory(data(Number))
     visualTime = this.entityMemory(data(Range))
 
+    sprites = this.entityMemory({
+        connector: SkinSpriteId,
+        connectorEnd: SkinSpriteId,
+    })
+
     effectInstanceId = this.entityMemory(ParticleEffectInstanceId)
 
     preprocessOrder = 3
     preprocess() {
+        if (this.import.breakTime) {
+            this.endSharedMemory.missTime = this.import.breakTime
+            this.endSingleSharedMemory.despawnTime = this.import.breakTime
+        }
+
         if (options.sfxEnabled && this.headImport.holdSfx !== SFX.None) {
             if (replay.isReplay) {
                 this.scheduleReplaySFX()
@@ -73,7 +90,10 @@ export class HoldConnector extends Archetype {
             max: time.now >= this.targetTime.max ? 0 : Math.max(-1, t.max),
         }
 
-        const opacity = options.connectorAlpha * getCurrentConnectorOpacity(this.group.min)
+        const opacity =
+            options.connectorAlpha *
+            getCurrentConnectorOpacity(this.group.min) *
+            (this.isBroken ? strictHold.brokenOpacity : 1)
 
         const a =
             this.targetTime.max - this.targetTime.min >= 1
@@ -157,22 +177,25 @@ export class HoldConnector extends Archetype {
                 }
             }
 
-            skin.sprites.holdConnector.draw(
+            skin.sprites.draw(
+                this.sprites.connector,
                 new Quad({ p1, p2, p3, p4 }),
                 [layer.connector, -this.targetTime.min, -this.lane.min],
                 opacity * Math.lerp(1, a, (i + 0.5) / 20),
             )
 
-            if (skin.sprites.holdConnectorEnd.exists) {
+            if (skin.sprites.exists(this.sprites.connectorEnd)) {
                 if (i === 0 && (!this.import.prev || time.now >= this.targetTime.min))
-                    skin.sprites.holdConnectorEnd.draw(
+                    skin.sprites.draw(
+                        this.sprites.connectorEnd,
                         holdConnectorEndLayout(p4, p1),
                         [layer.connector, -this.targetTime.min, -this.lane.min],
                         opacity,
                     )
 
                 if (i === 19 && (!this.import.next || t.max <= -1))
-                    skin.sprites.holdConnectorEnd.draw(
+                    skin.sprites.draw(
+                        this.sprites.connectorEnd,
                         holdConnectorEndLayout(p2, p3),
                         [layer.connector, -this.targetTime.min, -this.lane.min],
                         opacity * a,
@@ -247,6 +270,26 @@ export class HoldConnector extends Archetype {
         return archetypes.TapNote.sharedMemory.get(this.nextImport.tail)
     }
 
+    get startSharedMemory() {
+        return archetypes.TapNote.sharedMemory.get(this.import.start)
+    }
+
+    get endSharedMemory() {
+        return archetypes.TapNote.sharedMemory.get(this.import.end)
+    }
+
+    get endSingleSharedMemory() {
+        return archetypes.TapNote.singleSharedMemory.get(this.import.end)
+    }
+
+    get isBroken() {
+        if (!this.import.end) return false
+
+        return (
+            time.now >= this.startSharedMemory.missTime || time.now >= this.endSharedMemory.missTime
+        )
+    }
+
     get shouldSpawnHoldEffect() {
         return options.noteEffectEnabled && particle.effects.holdLinear.exists
     }
@@ -283,6 +326,15 @@ export class HoldConnector extends Archetype {
         this.visualTime.min.copyFrom(this.headSharedMemory.visualTime)
         this.visualTime.max.copyFrom(this.tailSharedMemory.visualTime)
         this.visualTime.next.copyFrom(this.nextTailSharedMemory.visualTime)
+
+        this.sprites.connector =
+            this.import.end && skin.sprites.strictHoldConnector.exists
+                ? skin.sprites.strictHoldConnector.id
+                : skin.sprites.holdConnector.id
+        this.sprites.connectorEnd =
+            this.import.end && skin.sprites.strictHoldConnectorEnd.exists
+                ? skin.sprites.strictHoldConnectorEnd.id
+                : skin.sprites.holdConnectorEnd.id
     }
 
     getSFX() {

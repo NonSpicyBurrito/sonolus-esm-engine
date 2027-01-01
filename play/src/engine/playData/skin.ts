@@ -23,6 +23,9 @@ export const skin = defineSkin({
         holdConnector: SkinSpriteName.NoteConnectionGreenSeamless,
         holdConnectorEnd: 'ESM Connector End',
 
+        strictHoldConnector: 'ESM Strict Connector',
+        strictHoldConnectorEnd: 'ESM Strict Connector End',
+
         simLine: SkinSpriteName.SimultaneousConnectionNeutralSeamless,
     },
 })

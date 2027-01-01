@@ -85,11 +85,11 @@ export abstract class SingleNote extends Note {
     }
 
     spawnOrder() {
-        return 1000 + this.spawnTime
+        return 1000 + Math.min(this.spawnTime, this.strictSharedMemory.startTime)
     }
 
     shouldSpawn() {
-        return time.now >= this.spawnTime
+        return time.now >= Math.min(this.spawnTime, this.strictSharedMemory.startTime)
     }
 
     initialize() {
@@ -97,7 +97,7 @@ export abstract class SingleNote extends Note {
     }
 
     updateParallel() {
-        if (time.now > this.inputTime.max) this.despawn = true
+        if (time.now > this.inputTime.max || this.strictSharedMemory.breakTime) this.despawn = true
         if (this.despawn) return
 
         const t = toT(this.sharedMemory.visualTime, getCurrentScaledTime(this.import.group))
@@ -162,6 +162,12 @@ export abstract class SingleNote extends Note {
 
             this.result.bucket.index = this.bucket.index
             this.result.bucket.value = this.result.accuracy * 1000
+
+            this.strictSharedMemory.isHit = true
+            this.strictSharedMemory.lastTouchTime = Math.max(
+                this.strictSharedMemory.lastTouchTime,
+                hitTime + input.offset,
+            )
         } else {
             this.export(
                 'accuracyDiff',

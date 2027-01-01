@@ -1,5 +1,10 @@
 import { note } from './note'
 
+export const strictHold = {
+    timeout: 15 / 60,
+    brokenOpacity: 0.5,
+}
+
 export const left = (min: Vec, mid: Vec, max: Vec, size: number) => {
     const direction = max.sub(mid).normalize().sub(min.sub(mid).normalize()).normalize()
 

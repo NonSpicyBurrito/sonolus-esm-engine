@@ -65,6 +65,9 @@ export abstract class SingleNote extends Note {
 
         this.singleSharedMemory.despawnTime = this.hitTime
 
+        if (replay.isReplay && !this.singleImport.judgment)
+            this.sharedMemory.missTime = this.hitTime
+
         if (this.shouldScheduleSFX) {
             if (replay.isReplay) {
                 this.scheduleReplaySFX()

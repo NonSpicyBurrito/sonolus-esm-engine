@@ -7,6 +7,7 @@ export class HoldConnector extends Archetype {
     import = this.defineImport({
         head: { name: 'head', type: Number },
         tail: { name: 'tail', type: Number },
+        end: { name: 'end', type: Number },
     })
 
     render() {
@@ -24,6 +25,11 @@ export class HoldConnector extends Archetype {
             min: this.headImport.lane,
             max: this.tailImport.lane,
         }
+
+        const sprite =
+            this.import.end && skin.sprites.strictHoldConnector.exists
+                ? skin.sprites.strictHoldConnector.id
+                : skin.sprites.holdConnector.id
 
         for (let i = index.min; i <= index.max; i++) {
             const x = i * panel.w
@@ -50,7 +56,8 @@ export class HoldConnector extends Archetype {
                 p4: pos.min.translate(pl.min + 0.5 * options.noteSize, 0),
             })
 
-            skin.sprites.holdConnector.draw(
+            skin.sprites.draw(
+                sprite,
                 layout,
                 [layer.connector, -t.min, -this.headImport.lane],
                 options.connectorAlpha,

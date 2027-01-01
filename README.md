@@ -11,14 +11,16 @@ A recreation of ENSEMBLE STARS Music engine in [Sonolus](https://sonolus.com).
 
 ### Skin Sprites
 
-| Name                |
-| ------------------- |
-| `ESM Circle`        |
-| `ESM Flick Left`    |
-| `ESM Flick Right`   |
-| `ESM Flick Up`      |
-| `ESM Flick Down`    |
-| `ESM Connector End` |
+| Name                       |
+| -------------------------- |
+| `ESM Circle`               |
+| `ESM Flick Left`           |
+| `ESM Flick Right`          |
+| `ESM Flick Up`             |
+| `ESM Flick Down`           |
+| `ESM Connector End`        |
+| `ESM Strict Connector`     |
+| `ESM Strict Connector End` |
 
 ### Effect Clips
 
@@ -120,6 +122,8 @@ Common data for `FlickNote`, `HoldStartNote`, `HoldTickNote`, and `IgnoredNote`.
 - `tail`: reference to the tail note.
 - `prev`: reference to the previous `HoldConnector`, omit if not exists.
 - `next`: reference to the next `HoldConnector`, omit if not exists.
+- `start`: for strict hold, reference to the last note at or before `head` that isn't `IgnoredNote`, or the first note of the hold if not exists. Omit for normal hold.
+- `end`: for strict hold, reference to the first note at or after `tail` that isn't `IgnoredNote`, or the last note of the hold if not exists. Omit for normal hold.
 
 ### `SimLine`
 

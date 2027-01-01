@@ -24,6 +24,7 @@ export const skin = defineSkin({
         holdTickNote: SkinSpriteName.NoteTickGreen,
 
         holdConnector: SkinSpriteName.NoteConnectionGreenSeamless,
+        strictHoldConnector: 'ESM Strict Connector',
 
         simLine: SkinSpriteName.SimultaneousConnectionNeutralSeamless,
 
